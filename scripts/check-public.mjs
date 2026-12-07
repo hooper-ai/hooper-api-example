@@ -26,10 +26,22 @@ const PUBLIC_HOOPER_HOSTS = new Set([
   "mcp.hooper.gg",
 ]);
 
-/** The only email addresses this repository may contain. */
-const PUBLIC_EMAILS = new Set(["support@hooper.gg", "noreply@anthropic.com"]);
+/**
+ * The only email addresses this repository may contain. GitHub's own
+ * addresses appear in trailers it writes (`Signed-off-by: dependabot[bot]
+ * <support@github.com>`, `Co-authored-by` on a squash merge).
+ */
+const PUBLIC_EMAILS = new Set(["support@hooper.gg", "noreply@anthropic.com", "support@github.com", "noreply@github.com"]);
 /** Reserved for examples (RFC 2606): any address or host on them is fine. */
 const EXAMPLE_DOMAIN = /(^|\.)example\.(com|org|net)$/i;
+/** GitHub no-reply addresses exist to be published. */
+const GITHUB_NOREPLY = /@users\.noreply\.github\.com$/i;
+/**
+ * Bots such as Dependabot write commit messages from public upstream release
+ * notes. Those aren't ours to leak, and once merged they can't be edited, so
+ * an address in someone's changelog would fail every later build.
+ */
+const BOT_AUTHOR = /\[bot\]@users\.noreply\.github\.com$/i;
 
 /** Files that only ever hold secrets. */
 const FORBIDDEN_FILES = [
@@ -79,8 +91,9 @@ const RULES = [
   {
     name: "email address",
     pattern: /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g,
-    allowed: (m) => PUBLIC_EMAILS.has(m[0].toLowerCase()) || EXAMPLE_DOMAIN.test(m[0].split("@")[1]),
-    why: `only ${[...PUBLIC_EMAILS].join(", ")} and example.com addresses`,
+    allowed: (m) =>
+      PUBLIC_EMAILS.has(m[0].toLowerCase()) || GITHUB_NOREPLY.test(m[0]) || EXAMPLE_DOMAIN.test(m[0].split("@")[1]),
+    why: `only ${[...PUBLIC_EMAILS].join(", ")}, GitHub no-reply and example.com addresses`,
   },
   {
     name: "private source reference",
@@ -122,17 +135,22 @@ if (args[0] === "--message") {
   const SEP = "\u001e";
   const log = git(["log", `--format=%H%x1f%ae%x1f%ce%x1f%B${SEP}`, "HEAD"]);
   const commits = log.split(SEP).map((c) => c.trim()).filter(Boolean);
+  let fromBots = 0;
   for (const commit of commits) {
     const [sha, author, committer, body] = commit.split("\u001f");
+    if (BOT_AUTHOR.test(author)) {
+      fromBots += 1;
+      continue;
+    }
     scan(`commit ${sha.slice(0, 7)}`, body ?? "");
     // An author's own email is theirs to publish, so this only warns.
     for (const email of new Set([author, committer])) {
-      if (!/@users\.noreply\.github\.com$|^noreply@github\.com$/i.test(email)) {
+      if (!GITHUB_NOREPLY.test(email) && email.toLowerCase() !== "noreply@github.com") {
         console.warn(`::warning::commit ${sha.slice(0, 7)} carries the address ${email}; maintainers commit with their GitHub no-reply address (AGENTS.md)`);
       }
     }
   }
-  checked = `${commits.length} commit message(s)`;
+  checked = `${commits.length - fromBots} commit message(s) (skipped ${fromBots} written by bots)`;
 } else {
   const staged = args[0] === "--staged";
   const files = (

@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   // tsconfig sets jsx: "preserve" for Next; the test runner needs it compiled.
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     // Most suites are pure functions and run in node; the hook regression test
     // opts into a DOM per-file with `@vitest-environment happy-dom`.

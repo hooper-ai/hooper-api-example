@@ -7,7 +7,12 @@ updates:
     groups:
       # One pull request a week for the minor and patch updates.
       minor-and-patch:
+        applies-to: version-updates
         update-types: [minor, patch]
+      # Security fixes arrive when they're published, in one pull request.
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
