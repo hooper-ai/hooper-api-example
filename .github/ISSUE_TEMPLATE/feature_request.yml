@@ -1,0 +1,11 @@
+name: Something the sample should show
+description: An API feature or pattern this app doesn't demonstrate yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you'd like to see
+      description: The endpoint or integration pattern, and what you're building with it.
+    validations:
+      required: true

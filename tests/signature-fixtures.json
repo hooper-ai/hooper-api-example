@@ -1,0 +1,29 @@
+{
+  "_comment": "Hooper-Signature headers computed outside this codebase, in Python, as the docs define them: v1 = hex(HMAC-SHA256(secret, f\"{t}.{body}\")). Regenerate: python -c \"import hmac,hashlib; print(hmac.new(SECRET.encode(), f'{T}.{BODY}'.encode(), hashlib.sha256).hexdigest())\". See https://developer.hooper.gg/webhooks.",
+  "cases": [
+    {
+      "secret": "hws_prod_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "body": "{\"id\":\"evt_1\",\"object\":\"event\",\"type\":\"session.processed\"}",
+      "timestamp": 1756224000,
+      "header": "t=1756224000,v1=8f760671308ac1355faeb3fb99319cae6c24b185c7294c33292cbc719ae9e40d"
+    },
+    {
+      "secret": "hws_prod_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "body": "{\"id\":\"evt_2\",\"type\":\"session.failed\",\"data\":{\"object\":{\"id\":\"sess_9\"}}}",
+      "timestamp": 1756224500,
+      "header": "t=1756224500,v1=1c7ae712013daf127a145773f480c28c76171ddd459ebcad6c9825f3c1221a58"
+    },
+    {
+      "secret": "hws_prod_CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "body": "{\"nested\":{\"unicode\":\"caf\\u00e9\",\"n\":[1,2,3]}}",
+      "timestamp": 1700000000,
+      "header": "t=1700000000,v1=ad65b087b99950c5e991f3943a9d5c7c1a747ed92abb0ce38305de776be7e0ec"
+    },
+    {
+      "secret": "hws_prod_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "body": "",
+      "timestamp": 1600000000,
+      "header": "t=1600000000,v1=df7c6789d164e3d164187e8fcc3f10727b9eb6db6442944103dc029326f8c9e7"
+    }
+  ]
+}

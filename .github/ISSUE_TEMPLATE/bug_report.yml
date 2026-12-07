@@ -1,0 +1,30 @@
+name: Bug in this sample
+description: Something in this app or its examples doesn't work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Mock (HOOPER_MOCK=1)
+        - Live API
+    validations:
+      required: true
+  - type: input
+    id: request-id
+    attributes:
+      label: Request-Id
+      description: From the Wire panel or the response headers, if a request was involved. Never paste your API key or webhook secret.
+  - type: input
+    id: versions
+    attributes:
+      label: Node version and OS
+      placeholder: Node 20.19.4, macOS 15

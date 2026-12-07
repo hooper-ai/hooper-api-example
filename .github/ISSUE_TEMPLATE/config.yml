@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: API documentation
+    url: https://developer.hooper.gg
+    about: Endpoints, errors, webhooks and billing.
+  - name: A question about your account or a session
+    url: mailto:support@hooper.gg
+    about: Email support, with the Request-Id header of the response if you have one.
+  - name: A security problem
+    url: https://github.com/hooper-ai/hooper-api-example/security/advisories/new
+    about: Report it privately, not as an issue.

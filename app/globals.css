@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/*
+ * Hooper's palette.
+ *
+ * Taken from the Hooper app: Hooper blue (#5040FF), and the greys the app
+ * paints with — #202429 for surfaces, #78808d for muted text, #abb2bf for
+ * body copy, #2a2f35 and #3a3f45 for lines.
+ *
+ * Hooper is a dark-native product, so the dark values are the real ones; the
+ * light theme is derived from them so the demo stays readable for anyone whose
+ * system asks for it. Tokens are defined light-first and swapped under
+ * prefers-color-scheme, so no colour is ever only defined inside a media query.
+ *
+ * #5040FF is vivid enough to sit under large text and fills, but it is too dark
+ * against #16181a for small copy — hence the separate `brand-ink`, which is the
+ * only brand token used for text and links.
+ */
+@theme {
+  /* ── Light ─────────────────────────────────────────────────────────── */
+  --color-ink: #16181a;
+  --color-ink-soft: #4a515b;
+  --color-ink-faint: #78808d;
+
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f4f5f9;
+  --color-surface-raised: #ffffff;
+  --color-line: #e4e6ee;
+  --color-line-strong: #ccd0dc;
+
+  --color-brand: #5040ff;
+  --color-brand-ink: #4131e0;
+  --color-brand-soft: #eeecff;
+
+  --color-ok: #12923a;
+  --color-ok-soft: #e6f6ea;
+  --color-warn: #a8420f;
+  --color-warn-soft: #fdeee5;
+  --color-bad: #c8213c;
+  --color-bad-soft: #fdebee;
+  --color-info: #2c5fc4;
+  --color-info-soft: #eaf1ff;
+
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    /* ── Dark — the product's native look ────────────────────────────── */
+    --color-ink: #e7ebf1;
+    --color-ink-soft: #abb2bf;
+    --color-ink-faint: #78808d;
+
+    --color-surface: #16181a;
+    --color-surface-sunken: #0f1113;
+    --color-surface-raised: #202429;
+    --color-line: #2a2f35;
+    --color-line-strong: #3a3f45;
+
+    --color-brand: #5040ff;
+    --color-brand-ink: #a79dff;
+    --color-brand-soft: #1e1b3d;
+
+    --color-ok: #32d74b;
+    --color-ok-soft: #10251a;
+    --color-warn: #ff6b35;
+    --color-warn-soft: #2b1a12;
+    --color-bad: #e52e4d;
+    --color-bad-soft: #2c1319;
+    --color-info: #80b5ff;
+    --color-info-soft: #131d2e;
+  }
+}
+
+html,
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Wide content (JSON, tables) scrolls inside its own box; the page never does. */
+.scroll-x {
+  overflow-x: auto;
+}
+
+pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+input,
+select,
+textarea {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-ink-faint);
+}
+
+/*
+ * Tailwind v4 dropped the browser default `cursor: pointer` on buttons, so
+ * every control in the app has to opt back in. Doing it here rather than on
+ * each component means a new button cannot forget.
+ */
+button:not(:disabled),
+select:not(:disabled),
+summary,
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* File inputs need it on the generated button, not the input itself. */
+input[type="file"]::file-selector-button {
+  cursor: pointer;
+}
+
+/* Keyboard focus follows the brand, in both themes. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-ink);
+  outline-offset: 2px;
+}

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    name: Nothing private in files or commit messages
+    # This repository is public: see AGENTS.md. Forks are left alone.
+    if: github.repository == 'hooper-ai/hooper-api-example'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/check-public.mjs
+      - run: node scripts/check-public.mjs --commits
+
+  mock:
+    name: Typecheck, test and build (mock)
+    runs-on: ubuntu-latest
+    env:
+      HOOPER_MOCK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - run: yarn test
+      - run: yarn build
+      # The integration suite against the app's own mock: if the mock stops
+      # answering as the API documents, this fails.
+      - name: Integration suite against the mock
+        run: |
+          yarn start &
+          for i in $(seq 1 30); do curl -sf http://localhost:3001/api/hooper/pricing > /dev/null && break; sleep 1; done
+          yarn test:integration
+        env:
+          HOOPER_INTEGRATION_BASE: http://localhost:3001/api/hooper
+          HOOPER_INTEGRATION_SUBMIT: "1"
+
+  live:
+    name: Integration suite against the API (refusals only)
+    # Needs the HOOPER_API_KEY repository secret, which pull requests from
+    # forks and Dependabot don't get. It creates a few small uploads and no
+    # sessions, so it spends no credit.
+    if: github.event_name != 'pull_request' && github.repository == 'hooper-ai/hooper-api-example'
+    runs-on: ubuntu-latest
+    env:
+      HOOPER_API_KEY: ${{ secrets.HOOPER_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HOOPER_API_KEY != ''
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.HOOPER_API_KEY != ''
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+        if: env.HOOPER_API_KEY != ''
+      - run: yarn test:integration
+        if: env.HOOPER_API_KEY != ''

@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env*.local
+.DS_Store
+*.tsbuildinfo
+
+# Progress file from examples/node/upload-and-submit.mjs: holds a signed upload URL
+*.hooper-upload.json

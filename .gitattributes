@@ -1,0 +1,4 @@
+# Keep LF everywhere, so the git hooks and shell steps work on every OS.
+* text=auto eol=lf
+*.png binary
+*.ico binary
